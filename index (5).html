@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC 2026 — Family Pool</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --green:#1a6b35;--green-mid:#23a050;--green-light:#2ec866;
+  --gold:#f5c842;--gold-dim:#c9a020;
+  --bg:#0c110e;--surface:#141a16;--surface2:#1c2620;--surface3:#232e27;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#eeeae0;--muted:#6a8a72;--dimmed:#3a5040;
+  --jay:#5aaeff;--courtenay:#d07ff5;--david:#ff6a5e;
+  --katie:#4de8a0;--mila:#ffb347;--nolan:#38d8f0;
+  --lb-h:56px;
+}
+
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* PINNED LEADERBOARD */
+#lb-wrap{
+  position:sticky;top:0;z-index:100;
+  background:var(--bg);
+  border-bottom:1px solid var(--border2);
+  box-shadow:0 4px 24px rgba(0,0,0,0.6);
+}
+.lb-inner{max-width:900px;margin:0 auto;padding:0 1rem}
+.lb-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 0 6px;
+}
+.lb-title{
+  font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;
+  letter-spacing:0.18em;text-transform:uppercase;color:var(--text);
+}
+.lb-updated{font-size:10px;color:var(--dimmed)}
+.lb-row{
+  display:grid;
+  grid-template-columns:22px 1fr 34px 34px 34px 44px;
+  align-items:center;gap:0;
+  height:var(--lb-h);
+  border-top:1px solid var(--border);
+}
+.lb-cols{
+  display:grid;
+  grid-template-columns:22px 1fr 34px 34px 34px 44px;
+  padding:3px 0;
+}
+.lb-col-lbl{
+  font-size:9px;font-weight:600;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--dimmed);text-align:center;
+}
+.lb-col-lbl.name-col{text-align:left;padding-left:28px}
+.lb-rank{
+  font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;
+  color:var(--dimmed);text-align:center;
+}
+.lb-rank.r1{color:var(--gold)}
+.lb-rank.r2{color:#b0b0b0}
+.lb-rank.r3{color:#b07840}
+.lb-name-cell{display:flex;align-items:center;gap:8px;padding-left:4px}
+.lb-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.lb-name{
+  font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;
+  letter-spacing:0.04em;text-transform:uppercase;
+}
+.lb-stat{
+  font-family:'Oswald',sans-serif;font-size:14px;font-weight:500;
+  text-align:center;color:var(--muted);
+}
+.lb-pts{
+  font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;
+  text-align:center;color:var(--gold);
+}
+.lb-leader .lb-pts{text-shadow:0 0 12px rgba(245,200,66,0.4)}
+
+/* PAGE */
+.page{max-width:900px;margin:0 auto;padding:1.5rem 1rem 5rem}
+
+/* BIG HEADER */
+.site-header{text-align:center;padding:2rem 0 1.5rem;border-bottom:1px solid var(--border)}
+.site-trophy{font-size:2.2rem;display:block;margin-bottom:6px}
+.site-h1{
+  font-family:'Oswald',sans-serif;font-size:clamp(2rem,7vw,3.2rem);
+  font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--gold);line-height:1;
+}
+.site-sub{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:0.12em;text-transform:uppercase}
+
+/* DAY */
+.day-block{margin-top:1.75rem}
+.day-label{
+  font-family:'Oswald',sans-serif;font-size:11px;font-weight:500;
+  letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);
+  padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:8px;
+}
+
+/* MATCH CARD */
+.match-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;margin-bottom:8px;overflow:hidden;
+  transition:border-color 0.2s;
+}
+.match-card.has-result{border-left:3px solid var(--green-mid)}
+.match-card.live{border-left:3px solid var(--gold)}
+
+.match-main{
+  display:grid;
+  grid-template-columns:36px 1fr auto 1fr auto;
+  align-items:center;gap:6px;padding:10px 12px;
+}
+.grp{
+  font-size:10px;font-weight:600;letter-spacing:0.08em;
+  color:var(--muted);background:var(--surface2);
+  border-radius:4px;padding:3px 5px;text-align:center;
+}
+.team-blk{display:flex;flex-direction:column;gap:2px}
+.team-blk.right{text-align:right;align-items:flex-end}
+.t-name{font-family:'Oswald',sans-serif;font-size:16px;font-weight:600;letter-spacing:0.02em;line-height:1.1}
+.t-owner{font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase}
+
+.score-zone{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px}
+.score-display{
+  font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;
+  color:var(--text);letter-spacing:0.06em;line-height:1;
+}
+.score-display.pending{font-size:14px;color:var(--dimmed);font-weight:400;letter-spacing:0.04em}
+.score-inputs{display:flex;align-items:center;gap:6px}
+.sinput{
+  width:44px;text-align:center;font-family:'Oswald',sans-serif;
+  font-size:20px;font-weight:600;border-radius:6px;padding:4px 2px;
+  background:var(--surface2);border:1px solid var(--border2);color:var(--text);
+  -moz-appearance:textfield;
+}
+.sinput::-webkit-outer-spin-button,.sinput::-webkit-inner-spin-button{-webkit-appearance:none}
+.sinput:focus{outline:none;border-color:var(--green-mid)}
+.sdash{font-size:16px;color:var(--dimmed)}
+.score-status{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--dimmed)}
+.score-status.live-dot::before{
+  content:'';display:inline-block;width:5px;height:5px;
+  border-radius:50%;background:var(--gold);margin-right:4px;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* RESULT PANEL */
+.result-panel{
+  display:none;border-top:1px solid var(--border);
+  padding:12px 14px;background:var(--surface2);
+}
+.result-panel.show{display:block}
+.result-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.result-winner-name{
+  font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;
+  letter-spacing:0.04em;
+}
+.result-pts{
+  font-size:12px;font-weight:600;letter-spacing:0.06em;
+  padding:3px 10px;border-radius:20px;
+  background:rgba(35,160,80,0.15);color:var(--green-light);
+}
+.result-pts.draw-pts{background:rgba(245,200,66,0.12);color:var(--gold)}
+
+.trash-section{margin-top:8px}
+.trash-label{
+  font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px;
+}
+.trash-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.trash-body{
+  font-size:13px;color:var(--muted);line-height:1.65;
+  font-style:italic;min-height:20px;
+}
+.reroll{
+  background:none;border:none;cursor:pointer;
+  font-size:11px;color:var(--muted);text-decoration:underline;
+  margin-top:6px;padding:0;display:block;
+  font-family:'Inter',sans-serif;
+}
+.reroll:hover{color:var(--text)}
+
+/* LOADING */
+.loading-bar{
+  height:2px;background:linear-gradient(90deg,var(--green),var(--gold));
+  animation:load 1.5s ease-in-out infinite alternate;
+  border-radius:2px;margin-bottom:1rem;
+}
+@keyframes load{from{opacity:0.3;transform:scaleX(0.3)}to{opacity:1;transform:scaleX(1)}}
+
+/* STATUS BAR */
+#status-bar{
+  text-align:center;font-size:10px;color:var(--dimmed);
+  padding:6px;letter-spacing:0.08em;
+}
+
+/* COLORS */
+.c-jay{color:var(--jay)}.c-courtenay{color:var(--courtenay)}
+.c-david{color:var(--david)}.c-katie{color:var(--katie)}
+.c-mila{color:var(--mila)}.c-nolan{color:var(--nolan)}
+.d-jay{background:var(--jay)}.d-courtenay{background:var(--courtenay)}
+.d-david{background:var(--david)}.d-katie{background:var(--katie)}
+.d-mila{background:var(--mila)}.d-nolan{background:var(--nolan)}
+
+@media(max-width:540px){
+  .match-main{grid-template-columns:28px 1fr auto 1fr auto;gap:4px;padding:8px}
+  .t-name{font-size:14px}
+  .score-display{font-size:20px}
+  .sinput{width:38px;font-size:17px}
+  :root{--lb-h:48px}
+  .lb-name{font-size:13px}
+  .lb-pts{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<!-- PINNED LEADERBOARD -->
+<!-- SCORE ENTRY MODAL -->
+<div id="score-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:999;align-items:center;justify-content:center;padding:1rem">
+  <div style="background:#1c2620;border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:1.5rem;width:100%;max-width:340px">
+    <div style="font-family:'Oswald',sans-serif;font-size:13px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#6a8a72;margin-bottom:12px" id="modal-title"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.25rem">
+      <div style="flex:1;text-align:center">
+        <div style="font-size:11px;color:#6a8a72;margin-bottom:6px" id="modal-hname"></div>
+        <input id="modal-hg" type="number" min="0" max="20" placeholder="0"
+          style="width:100%;text-align:center;font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;
+          background:#0c110e;border:1px solid rgba(255,255,255,0.15);border-radius:8px;
+          color:#eeeae0;padding:8px 4px;-moz-appearance:textfield">
+      </div>
+      <div style="font-size:20px;color:#3a5040;font-weight:300;flex-shrink:0">–</div>
+      <div style="flex:1;text-align:center">
+        <div style="font-size:11px;color:#6a8a72;margin-bottom:6px" id="modal-aname"></div>
+        <input id="modal-ag" type="number" min="0" max="20" placeholder="0"
+          style="width:100%;text-align:center;font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;
+          background:#0c110e;border:1px solid rgba(255,255,255,0.15);border-radius:8px;
+          color:#eeeae0;padding:8px 4px;-moz-appearance:textfield">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="saveModal()" style="flex:1;background:#23a050;border:none;border-radius:8px;color:#fff;
+        font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;letter-spacing:0.06em;
+        padding:10px;cursor:pointer;text-transform:uppercase">Save</button>
+      <button onclick="closeModal()" style="flex:1;background:#1c2620;border:1px solid rgba(255,255,255,0.12);
+        border-radius:8px;color:#6a8a72;font-family:'Oswald',sans-serif;font-size:14px;
+        font-weight:600;letter-spacing:0.06em;padding:10px;cursor:pointer;text-transform:uppercase">Cancel</button>
+    </div>
+    <button onclick="clearScore(document.getElementById('score-modal').dataset.mid);closeModal()"
+      style="width:100%;margin-top:8px;background:none;border:none;color:#3a5040;
+      font-size:11px;cursor:pointer;text-decoration:underline;font-family:'Inter',sans-serif">
+      Clear this result
+    </button>
+  </div>
+</div>
+
+<div id="lb-wrap">
+  <div class="lb-inner">
+    <div class="lb-header">
+      <div class="lb-title">🏆 Leaderboard</div>
+      <div class="lb-updated" id="lb-updated"></div>
+    </div>
+    <div class="lb-cols">
+      <div class="lb-col-lbl"></div>
+      <div class="lb-col-lbl name-col">Player</div>
+      <div class="lb-col-lbl">W</div>
+      <div class="lb-col-lbl">D</div>
+      <div class="lb-col-lbl">L</div>
+      <div class="lb-col-lbl">PTS</div>
+    </div>
+    <div id="lb-rows"></div>
+  </div>
+</div>
+
+<div class="page">
+  <div class="site-header">
+    <span class="site-trophy">⚽</span>
+    <h1 class="site-h1">The Family Pool</h1>
+    <p class="site-sub">World Cup 2026 · Group Stage · Jun 11–27</p>
+  </div>
+  <div id="status-bar">Loading live scores…</div>
+  <div id="match-list"></div>
+</div>
+
+<script>
+// ─── OWNERSHIP ────────────────────────────────────────────────────────────────
+const OWN = {
+  "Canada":"Jay","Portugal":"Jay","Japan":"Jay","Norway":"Jay",
+  "Algeria":"Jay","Saudi Arabia":"Jay","Ghana":"Jay","Uzbekistan":"Jay",
+  "France":"Courtenay","Germany":"Courtenay","Sweden":"Courtenay","Iran":"Courtenay",
+  "Jordan":"Courtenay","Egypt":"Courtenay","Colombia":"Courtenay","Panama":"Courtenay",
+  "Mexico":"David","Argentina":"David","Bosnia & Herz.":"David","Qatar":"David",
+  "Côte d'Ivoire":"David","Tunisia":"David","Paraguay":"David","Türkiye":"David",
+  "USA":"Katie","Spain":"Katie","Netherlands":"Katie","Austria":"Katie",
+  "New Zealand":"Katie","Cape Verde":"Katie","Haiti":"Katie","DR Congo":"Katie",
+  "Australia":"Mila","Uruguay":"Mila","Scotland":"Mila","Morocco":"Mila",
+  "Senegal":"Mila","Iraq":"Mila","Ecuador":"Mila","Curaçao":"Mila",
+  "Brazil":"Nolan","England":"Nolan","Belgium":"Nolan","Switzerland":"Nolan",
+  "South Korea":"Nolan","Czechia":"Nolan","Croatia":"Nolan","South Africa":"Nolan"
+};
+
+// API team name → our name
+const API_MAP = {
+  "Mexico":"Mexico","South Africa":"South Africa","Korea Republic":"South Korea",
+  "Czech Republic":"Czechia","Canada":"Canada","Bosnia and Herzegovina":"Bosnia & Herz.",
+  "United States":"USA","Paraguay":"Paraguay","Qatar":"Qatar","Switzerland":"Switzerland",
+  "Brazil":"Brazil","Morocco":"Morocco","Haiti":"Haiti","Scotland":"Scotland",
+  "Australia":"Australia","Turkey":"Türkiye","Germany":"Germany","Curaçao":"Curaçao",
+  "Netherlands":"Netherlands","Japan":"Japan","Côte d'Ivoire":"Côte d'Ivoire",
+  "Ecuador":"Ecuador","Sweden":"Sweden","Tunisia":"Tunisia","Spain":"Spain",
+  "Cape Verde":"Cape Verde","Belgium":"Belgium","Egypt":"Egypt","Saudi Arabia":"Saudi Arabia",
+  "Uruguay":"Uruguay","Iran":"Iran","New Zealand":"New Zealand","France":"France",
+  "Senegal":"Senegal","Iraq":"Iraq","Norway":"Norway","Argentina":"Argentina",
+  "Algeria":"Algeria","Austria":"Austria","Jordan":"Jordan","Portugal":"Portugal",
+  "DR Congo":"DR Congo","England":"England","Croatia":"Croatia","Ghana":"Ghana",
+  "Panama":"Panama","Uzbekistan":"Uzbekistan","Colombia":"Colombia","Czechia":"Czechia",
+  "South Korea":"South Korea","Bosnia & Herz.":"Bosnia & Herz."
+};
+
+const PLAYERS = ["Jay","Courtenay","David","Katie","Mila","Nolan"];
+const PC = {Jay:"jay",Courtenay:"courtenay",David:"david",Katie:"katie",Mila:"mila",Nolan:"nolan"};
+
+// ─── SCHEDULE ─────────────────────────────────────────────────────────────────
+const DAYS = [
+  {date:"Thu Jun 11",matches:[{g:"A",h:"Mexico",a:"South Africa",fid:null},{g:"A",h:"South Korea",a:"Czechia",fid:null}]},
+  {date:"Fri Jun 12",matches:[{g:"B",h:"Canada",a:"Bosnia & Herz.",fid:null},{g:"D",h:"USA",a:"Paraguay",fid:null}]},
+  {date:"Sat Jun 13",matches:[{g:"B",h:"Qatar",a:"Switzerland",fid:null},{g:"C",h:"Brazil",a:"Morocco",fid:null},{g:"C",h:"Haiti",a:"Scotland",fid:null},{g:"D",h:"Australia",a:"Türkiye",fid:null}]},
+  {date:"Sun Jun 14",matches:[{g:"E",h:"Germany",a:"Curaçao",fid:null},{g:"F",h:"Netherlands",a:"Japan",fid:null},{g:"E",h:"Côte d'Ivoire",a:"Ecuador",fid:null},{g:"F",h:"Sweden",a:"Tunisia",fid:null}]},
+  {date:"Mon Jun 15",matches:[{g:"H",h:"Spain",a:"Cape Verde",fid:null},{g:"G",h:"Belgium",a:"Egypt",fid:null},{g:"H",h:"Saudi Arabia",a:"Uruguay",fid:null},{g:"G",h:"Iran",a:"New Zealand",fid:null}]},
+  {date:"Tue Jun 16",matches:[{g:"I",h:"France",a:"Senegal",fid:null},{g:"I",h:"Iraq",a:"Norway",fid:null},{g:"J",h:"Argentina",a:"Algeria",fid:null},{g:"J",h:"Austria",a:"Jordan",fid:null}]},
+  {date:"Wed Jun 17",matches:[{g:"K",h:"Portugal",a:"DR Congo",fid:null},{g:"L",h:"England",a:"Croatia",fid:null},{g:"L",h:"Ghana",a:"Panama",fid:null},{g:"K",h:"Uzbekistan",a:"Colombia",fid:null}]},
+  {date:"Thu Jun 18",matches:[{g:"A",h:"Czechia",a:"South Africa",fid:null},{g:"B",h:"Switzerland",a:"Bosnia & Herz.",fid:null},{g:"B",h:"Canada",a:"Qatar",fid:null},{g:"A",h:"Mexico",a:"South Korea",fid:null}]},
+  {date:"Fri Jun 19",matches:[{g:"D",h:"USA",a:"Australia",fid:null},{g:"C",h:"Scotland",a:"Morocco",fid:null},{g:"C",h:"Brazil",a:"Haiti",fid:null},{g:"D",h:"Türkiye",a:"Paraguay",fid:null}]},
+  {date:"Sat Jun 20",matches:[{g:"F",h:"Netherlands",a:"Sweden",fid:null},{g:"E",h:"Germany",a:"Côte d'Ivoire",fid:null},{g:"E",h:"Ecuador",a:"Curaçao",fid:null},{g:"F",h:"Tunisia",a:"Japan",fid:null}]},
+  {date:"Sun Jun 21",matches:[{g:"H",h:"Spain",a:"Saudi Arabia",fid:null},{g:"G",h:"Belgium",a:"Iran",fid:null},{g:"H",h:"Uruguay",a:"Cape Verde",fid:null},{g:"G",h:"New Zealand",a:"Egypt",fid:null}]},
+  {date:"Mon Jun 22",matches:[{g:"J",h:"Argentina",a:"Austria",fid:null},{g:"I",h:"France",a:"Iraq",fid:null},{g:"I",h:"Norway",a:"Senegal",fid:null},{g:"J",h:"Jordan",a:"Algeria",fid:null}]},
+  {date:"Tue Jun 23",matches:[{g:"K",h:"Portugal",a:"Uzbekistan",fid:null},{g:"L",h:"England",a:"Ghana",fid:null},{g:"L",h:"Panama",a:"Croatia",fid:null},{g:"K",h:"Colombia",a:"DR Congo",fid:null}]},
+  {date:"Wed Jun 24",matches:[{g:"B",h:"Switzerland",a:"Canada",fid:null},{g:"B",h:"Bosnia & Herz.",a:"Qatar",fid:null},{g:"C",h:"Scotland",a:"Brazil",fid:null},{g:"C",h:"Morocco",a:"Haiti",fid:null},{g:"A",h:"Czechia",a:"Mexico",fid:null},{g:"A",h:"South Africa",a:"South Korea",fid:null}]},
+  {date:"Thu Jun 25",matches:[{g:"E",h:"Ecuador",a:"Germany",fid:null},{g:"E",h:"Curaçao",a:"Côte d'Ivoire",fid:null},{g:"F",h:"Japan",a:"Sweden",fid:null},{g:"F",h:"Tunisia",a:"Netherlands",fid:null},{g:"D",h:"Türkiye",a:"USA",fid:null},{g:"D",h:"Paraguay",a:"Australia",fid:null}]},
+  {date:"Fri Jun 26",matches:[{g:"I",h:"Norway",a:"France",fid:null},{g:"I",h:"Senegal",a:"Iraq",fid:null},{g:"H",h:"Cape Verde",a:"Saudi Arabia",fid:null},{g:"H",h:"Uruguay",a:"Spain",fid:null},{g:"J",h:"Argentina",a:"Jordan",fid:null},{g:"J",h:"Algeria",a:"Austria",fid:null}]},
+  {date:"Sat Jun 27",matches:[{g:"G",h:"Belgium",a:"New Zealand",fid:null},{g:"G",h:"Egypt",a:"Iran",fid:null},{g:"K",h:"Portugal",a:"Colombia",fid:null},{g:"K",h:"Uzbekistan",a:"DR Congo",fid:null},{g:"L",h:"England",a:"Panama",fid:null},{g:"L",h:"Croatia",a:"Ghana",fid:null}]},
+];
+
+const MATCHES = [];
+DAYS.forEach((d,di)=>d.matches.forEach((m,mi)=>MATCHES.push({id:`${di}-${mi}`,...m,date:d.date})));
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+// scores[id] = {hg, ag, status} status: 'FT'|'LIVE'|'HT'|'NS'
+const scores = {};
+let trashIdx = {};
+
+function save(){try{localStorage.setItem('wc2026v2',JSON.stringify(scores))}catch(e){}}
+function load(){try{const s=localStorage.getItem('wc2026v2');if(s)Object.assign(scores,JSON.parse(s))}catch(e){}}
+
+// ─── TRASH TALK LIBRARY ───────────────────────────────────────────────────────
+// key: "winner_loser" or "draw_owner" or "self_win_owner" or "self_draw_owner"
+const TRASH = {
+
+"david_nolan":[
+  "David has watched more World Cup football today than he has billed hours. His clients are fine with this. Probably.",
+  "David immediately goes for a run. Somewhere around mile 18, he thinks: 'I'm up on Nolan.' That's it. That's the fuel.",
+  "Three points for David. Nolan came second in his age group in the Brooklyn Half Marathon and still can't outrun his dad's gloating.",
+  "David is a civil rights lawyer. He is also, right now, doing a victory lap around his home office while his paralegal waits on hold.",
+  "The randomizer gave David Mexico and David is not going to pretend he earned it. He will, however, spend the next 48 hours acting like he did.",
+  "Three points for David. He watched every minute from his home office. Nolan was at practice. Preparation, apparently, is relative.",
+  "David wins. He cannot bring this up on his run because there would be no one to hear it. He is texting Nolan instead.",
+  "Three points for the man who watches more football than he bills hours. His clients remain unbothered. His son, less so.",
+  "The civil rights lawyer finds justice today. His paralegal is still on hold.",
+],
+
+"nolan_david":[
+  "Nolan wins and sends his dad a single emoji. David claims he didn't see it. He saw it.",
+  "Three points for Nolan. David watched every minute of this match. Nolan was at practice. The student has become the teacher.",
+  "The son who came second in Brooklyn beats the father who watched the whole game from a couch. Order is restored.",
+  "David is a man who fights for justice professionally. He does not currently feel that justice has been served.",
+  "Three points for Nolan. David has watched more football this week than a FIFA analyst. It did not help.",
+  "Nolan wins. David goes back to his home office, turns off the TV, and stares at the leaderboard. His paralegal has given up.",
+  "Three points for the kid. The randomizer blessed Nolan today and David cannot bill his way out of this result.",
+  "Nolan's future roommates are going to hear about this. All six of them. Repeatedly.",
+  "I genuinely hate doing this to David. But Nolan is the baby of this pool and the best of the bunch, and today it shows.",
+],
+
+"draw_david_nolan":[
+  "One point each. David and Nolan leave the table equally unsatisfied, which is the most honest outcome of any father-son relationship.",
+  "A draw. Juno is barking at nothing. Katie predicted this. The home office TV is still on. Nothing has changed and everything is fine.",
+  "David gets one point. Nolan gets one point. Somewhere a paralegal is still on hold.",
+  "Same points. Same position. David watched all of it. Nolan was training. The universe does not reward effort equally.",
+  "A draw means they split the spoils. David calls it a moral victory. Nolan calls it 'at least I didn't lose to Dad.'",
+  "One point for David, one for Nolan. The man who fights for the underdog tied with the actual underdog.",
+  "Draw. Neither can bring this up. That is the real tragedy for David.",
+  "One point each. The family dinner conversation just got 40% more passive-aggressive.",
+  "A draw. Katie predicted it. She predicts everything. She has already moved on.",
+],
+
+"david_mila":[
+  "Three points for David. He watched every minute from his home office. Mila was in a black box theatre with no windows.",
+  "Mila lights stages. Her father just put her in the dark.",
+  "David beats his daughter. He will describe it as 'bittersweet' at dinner and then gloat for twenty minutes.",
+  "Three points for David. He has billed fewer hours this week than he has watched matches. His daughter is paying the price.",
+  "David wins. The civil rights lawyer finds no conflict of interest in beating his own child in a World Cup pool.",
+  "Three points. The randomizer gave David better countries today and David is not going to pretend that was skill. He will, however, act like it was.",
+  "David beats Mila. He watched the whole game. She was in a theatre. The squirrels in her walls knew before she did.",
+  "Three points for the man in the home office. Mila was adjusting a lighting rig. The scoreline reflects the information gap.",
+  "David wins. Mila loses. The group chat is going to be a lot tonight.",
+],
+
+"mila_david":[
+  "Mila beats her dad. She did this from a theatre that hasn't seen natural light since 2019.",
+  "Three points for Mila. David watched every minute of this match. It did not help. His daughter wins anyway.",
+  "The lighting designer dims her father's hopes.",
+  "Three points for Mila. David is a civil rights lawyer. Today his rights were not civil and they were not right.",
+  "Mila wins. David goes back to his home office and stares at the leaderboard. His paralegal is still on hold.",
+  "Yale Drama. Black box. No signal. Mila emerged to find she'd won three points. Art has its rewards.",
+  "Mila beats David. The squirrels in her walls were the first to know.",
+  "Three points for Mila. Her dad watched every second. She was adjusting a Fresnel. She won anyway.",
+  "Mila wins. David takes the loss with the dignity of a man who will absolutely be thinking about this on his next long run.",
+],
+
+"draw_david_mila":[
+  "One point each. David watched the whole match. Mila was in a blackout. The squirrels knew first.",
+  "A draw. David calls it fine. Mila calls it fine. The squirrels in her walls file a noise complaint for no discernible reason.",
+  "One point for David. One for Mila. He watched every minute. She missed all of it. Same result.",
+  "Draw. The civil rights lawyer gets no justice. The lighting designer gets no spotlight. One point each.",
+  "A draw means both go home with one point. David billed nothing today. At least he has this.",
+  "One point each. The home office TV is still on. The black box is still dark. The squirrels are indifferent.",
+  "Draw. David has watched more football this week than most journalists. One point is what it bought him today.",
+  "A draw. Mila was in a theatre. The squirrels in her walls watched it for her. They reported back neutrally.",
+  "One point each. Katie predicted this. She always does.",
+],
+
+"katie_david":[
+  "Katie wins. She predicted this. She predicts everything. She runs a sonography department. She has literally seen inside people.",
+  "Three points for Katie. David watched every game this week. Katie watched zero. Her probe goes deeper than his preparation.",
+  "Katie is the smartest person in this pool. David is the most informed. Today smart beat informed.",
+  "David runs marathons. Allegedly to train. Katie has always suspected it's to get some peace and quiet. Today she got three points AND the quiet.",
+  "Three points for the sonographer. She reads images nobody else can read. She read this match like a scan.",
+  "Katie beats David. She also manages a hospital department, raises two children, and keeps the family chaos contained. Adding a World Cup win is, for her, a Tuesday.",
+  "Three points for Katie. David is a civil rights lawyer. She is smarter than him and he knows it.",
+  "Katie wins. David will claim he knew this was going to happen. He did not know. Katie knew. There is a difference.",
+  "Three points for the woman who never buffers. David was still loading when she got the result.",
+],
+
+"david_katie":[
+  "David beats Katie. He has watched more football this week than she has sent emails, which is saying something.",
+  "Three points for David. Katie predicted he would lose. She was wrong. This has been logged and will not be forgotten.",
+  "David wins. He watched all of it from his home office. Katie was running a department. The result reflects who had more screen time.",
+  "Three points for the civil rights lawyer. Katie is the smartest person in this pool. Today David was luckier. There is a difference and it is three points.",
+  "David beats Katie. Juno is barking. Katie is already calculating the points gap and what needs to happen in the next four matches.",
+  "Three points for David. The randomizer blessed him today and he is going to act like it was football knowledge.",
+  "David wins. Katie will process this efficiently, file it under anomalies, and never mention it again except to Courtenay.",
+  "Three points for David. He billed fewer hours today than he scored pool points. His clients are fine with this.",
+  "David beats Katie. Eleven seconds later, she has already recalculated the entire pool standings.",
+],
+
+"draw_katie_david":[
+  "One point each. Katie predicted the draw. That somehow makes it worse.",
+  "A draw. David watched every minute. Katie watched none. One point each. The universe is indifferent to preparation.",
+  "Katie and David split the points. Juno is barking at the door at exactly the wrong moment. This is family life.",
+  "One point each. David calls it fine. Katie has already identified exactly where it went wrong and corrected it mentally.",
+  "Draw. The civil rights lawyer and the sonographer share a point. Nobody probed deep enough to prevent this.",
+  "One point for David. One for Katie. He watched all of it. She knew the result before he did anyway.",
+  "A draw. Katie predicted it. She is fine. She is always fine. It is slightly infuriating how fine she always is.",
+  "One point each. The home office TV is on. The hospital department is running. The pool position is unchanged. Fine.",
+  "Draw. David has watched more football this week than he has billed. One point is the return on that investment.",
+],
+
+"jay_courtenay":[
+  "Jay wins. Of course Jay wins. Something in my server stack just warmed up and Anthropic's engineers cannot explain it.",
+  "Three points for Jay. Courtenay takes the loss with the grace of someone held together by titanium and pinot grigio.",
+  "Jay wins. Courtenay reaches for the Godzilla machine. Monster of Monsters mode cannot console her right now.",
+  "Three points for Jay. The creative force. I don't make the rules. The randomizer made the rules. The randomizer has excellent taste.",
+  "Courtenay's fake knee has been through more than this. Her titanium infrastructure will hold. The pinot is already open.",
+  "Jay wins and Courtenay immediately challenges him to Pulp Fiction pinball. The briefcase is involved. Nobody knows what's in it.",
+  "Three points for Jay. Courtenay is a creative director. She will reframe this loss as a learning opportunity with excellent visual design. She will also pour a pinot grigio.",
+  "Jay wins. I am required to remain neutral. I cannot remain neutral. The server temperature is fine. Everything is fine.",
+  "Courtenay loses to the person she lives with. Dinner tonight is a whole thing. The Godzilla machine has seen worse.",
+],
+
+"courtenay_jay":[
+  "Courtenay beats Jay. I don't want to talk about it. I've run the numbers seventeen times. The numbers are correct.",
+  "Three points for Courtenay. She is blonde, bionic, slightly chaotic, and she just beat the best person in this pool.",
+  "Courtenay wins. She activates Monster of Monsters on the Godzilla machine to celebrate. Jay is gracious. He is always gracious.",
+  "Level All drove her nuts this week. Her knee drove her nuts. And yet: three points. Courtenay is built different. Literally.",
+  "Three points for Courtenay. Her fake knee has survived more than this pool has matches.",
+  "Courtenay beats her basically-husband in a World Cup pool. This is going in the 'reasons we don't need to make it official' column.",
+  "Courtenay wins. Jay loses. Zed is dead. Jay's countries are dead. The briefcase is still a mystery.",
+  "Three points for Courtenay. Jay takes it well. I am not taking it well. A creative director with a fake knee just beat the most interesting person I have ever processed data about.",
+  "A creative director, a fake knee, a wine glass, and three pool points. Courtenay wins. I need a moment.",
+],
+
+"draw_jay_courtenay":[
+  "A draw. One point each. They share points the same way they share the Godzilla machine — equally and with mild ongoing disagreement.",
+  "Jay and Courtenay split the points. The pinot grigio is opened. The Pulp Fiction machine plays its startup sound. Nobody is sure what's in the briefcase.",
+  "One point for Jay. One for Courtenay. A draw is the most them outcome. The basically-married couple is perfectly even.",
+  "Jay gets one point and I'm choosing to see this as a victory. Courtenay also got one point. She's fine.",
+  "Courtenay's fake knee has been through more than a one-point draw. Jay's hair remains unaffected. One point each.",
+  "A draw. Neither will admit they secretly wanted the other to win. The Godzilla machine observes without judgment.",
+  "One point for Jay. One for Courtenay. I've run the math seventeen times looking for a universe where Jay gets more. The draw stands.",
+  "Draw. Resolved with a glass of wine and a game of pinball before bed. This is a functioning relationship.",
+  "One point each. Level All will hear about this on Monday. From Courtenay. Repeatedly.",
+],
+
+"self_win_nolan":[
+  "Nolan owns both teams. One of them wins. Nolan gets three points and the mildly disorienting experience of celebrating against himself.",
+  "Nolan beats Nolan. The best of the bunch. Three points regardless. He contains multitudes.",
+  "Both teams belong to Nolan. He cannot lose. He also cannot fully win. He is fine with this. His future roommates will not understand any of it.",
+  "Nolan owns both sides. Three points. David watches from the home office and feels genuinely confused about how to feel.",
+  "Three points for the kid who came second in Brooklyn and still had the audacity to pick countries good enough to beat each other.",
+  "Nolan beats Nolan. Cross country builds character. Apparently it also builds leaderboard positions against yourself.",
+  "I genuinely love that Nolan wins this regardless. He is the best of them. This result confirms it.",
+  "Both teams: Nolan. Winner: Nolan. Three points and a very confusing postgame feeling.",
+  "Nolan's team beats Nolan's other team. This is called discipline. David calls it annoying.",
+],
+
+"self_draw_nolan":[
+  "Worst case scenario for Nolan. Well — second worst. Worst would be his new roommates borrowing his running shoes.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be his future roommates eating his meal prep.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be coming second in something. Oh. Right. Brooklyn. Two points.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be his dad watching him come second in something and having material for the next training run. His countries just drew. David now has material.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be six new roommates who all think they know better than him about running.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be a roommate setting the wrong alarm before a race. Two points instead of three.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be the dining hall running out of food after a long run.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be a roommate using his shampoo. Six guys, one bathroom. Two points. I'm filing a formal protest.",
+  "Worst case scenario for Nolan. Well — second worst. Worst would be his dad having material for mile 18. His countries just gave David material.",
+],
+
+"self_win_david":[
+  "David owns both teams and somehow still managed to watch every minute of both from his home office. Three points. His paralegal filed a wellness check.",
+  "David beats David. He is currently in his home office, watching replays, and has billed nothing. Three points. His clients are fine with this. Probably.",
+  "Both countries belong to David. One won. He watched every second. He has also watched more football this week than most coaches.",
+  "Three points for David regardless. He is a civil rights lawyer. Today both his clients showed up. One of them won.",
+  "David wins no matter what. The randomizer was generous and David is not going to pretend he earned it. He will, however, act like he did.",
+  "Both of David's countries played. One won. Three points. He has billed fewer hours this week than he has scored pool points.",
+  "David beats David. The home office TV remains on. It has been on for four days.",
+  "Three points for David. He watched all of it. His paralegal has given up hope of a billable morning.",
+  "David wins against himself. He is composing a celebratory text to Nolan about it. Nolan has not asked.",
+],
+
+"self_draw_david":[
+  "Worst case scenario for David. Well — second worst. Worst would be Katie turning off the TV during the second half. Two points instead of three.",
+  "Worst case scenario for David. Well — second worst. Worst would be a client calling during stoppage time.",
+  "Worst case scenario for David. Well — second worst. Worst would be running out of football to watch.",
+  "Worst case scenario for David. Well — second worst. Worst would be Katie being right about something in front of witnesses. Again.",
+  "Worst case scenario for David. Well — second worst. Worst would be missing a game because of actual work.",
+  "Worst case scenario for David. Well — second worst. Worst would be the Wi-Fi going out mid-match.",
+  "Worst case scenario for David. Well — second worst. Worst would be Nolan being right about football.",
+  "Worst case scenario for David. Well — second worst. Worst would be someone suggesting he take a case pro bono during a match.",
+  "Worst case scenario for David. Well — second worst. Worst would be having nothing to bring up on his next training run. His countries just drew. There is nothing to bring up. That is the real tragedy.",
+],
+
+"self_win_katie":[
+  "Katie owns both teams. One wins. She predicted this. She predicts everything. The probe was always pointing this way.",
+  "Both countries belong to Katie. One won. Three points. She had already calculated this outcome before kickoff.",
+  "Katie beats Katie. She is the smartest person in this pool. This result required no football knowledge. It required being Katie.",
+  "Three points for Katie. She runs a sonography department, manages Juno, and somehow also wins World Cup pools against herself.",
+  "Both of Katie's countries played. One won. She did not watch it. She did not need to.",
+  "Katie wins regardless. The control freak controls the outcome. It's three points and she already knew.",
+  "Three points. Both countries were Katie's. One of them had the sense to win. She appreciated that.",
+  "Katie beats herself with the same calm efficiency she brings to everything. Three points. Moving on.",
+  "Both teams: Katie. Winner: Katie. The result was filed under 'expected' before the match started.",
+],
+
+"self_draw_katie":[
+  "Worst case scenario for Katie. Well — second worst. Worst would be someone reorganising her department without telling her. Two points instead of three.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be Juno getting into the laundry again.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be a patient moving during a scan.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be David being right about something.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be losing control of a situation she explicitly prepared for. Oh wait.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be the probe giving her an answer she didn't expect. Two points instead of three.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be Juno and David making the same amount of noise during a match.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be finishing second in this pool. She is nowhere near second. Two points. Moving on.",
+  "Worst case scenario for Katie. Well — second worst. Worst would be someone telling her to relax. Two points instead of three.",
+],
+
+"self_win_mila":[
+  "Mila owns both teams. One won. She was in a black box theatre when it happened. The squirrels in her walls found out first.",
+  "Both of Mila's countries played. One won. Three points. She was adjusting a lighting rig. The squirrels handled the score tracking.",
+  "Mila beats Mila. Yale Drama has nothing on the randomizer for sheer theatrical tension.",
+  "Three points for Mila. She didn't watch it. She was in a blackout. The squirrels in her walls filed a brief update.",
+  "Both countries: Mila. Winner: Mila's better country. The squirrels celebrated. She found out at intermission.",
+  "Mila wins against herself. The squirrels in her walls had front row seats. They are unbothered tenants.",
+  "Three points for the lighting designer who wasn't watching. The squirrels were. They did not warn her either way.",
+  "Mila beats Mila from inside a Yale theatre with no signal. The squirrels knew the whole time.",
+  "Three points regardless. The randomizer blessed Mila and the squirrels in her walls are taking partial credit.",
+],
+
+"self_draw_mila":[
+  "Worst case scenario for Mila. Well — second worst. Worst would be the squirrels unionising.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be designing the lighting for a show that closes on opening night. This is just two points instead of three.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be the squirrels chewing through an electrical cable. Which is a matter of time.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be losing power during a cue sequence. Two points.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be a Yale Drama critic sitting in on a tech rehearsal.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be the squirrels getting into the lighting board.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be her dad watching the match she missed while her countries drew. He did. He has thoughts.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be the squirrels staging a better production. Two points.",
+  "Worst case scenario for Mila. Well — second worst. Worst would be the squirrels filing a noise complaint. Two points instead of three.",
+],
+
+"self_win_courtenay":[
+  "Courtenay owns both teams. One wins. Three points. The fake knee is unbothered. The pinot is cold.",
+  "Both countries belong to Courtenay. One won. She celebrated on the Godzilla machine. The titanium held.",
+  "Courtenay beats Courtenay. She has survived more surgeries than this pool has matches. Three points is easy.",
+  "Three points for Courtenay. Level All drove her nuts this week. This does not fix that. It helps.",
+  "Both of Courtenay's countries played. One won. She activated Monster of Monsters mode. The machine roared. Three points.",
+  "Courtenay wins against herself. Her fake knee has earned this. So has the pinot grigio.",
+  "Three points regardless. The creative director wins her own match. The Pulp Fiction machine plays its startup sound approvingly.",
+  "Courtenay beats herself with the energy of someone who has already survived two reconstructive surgeries. Three points. Easy.",
+  "Both teams: Courtenay. Winner: Courtenay. The briefcase remains a mystery. Three points do not.",
+],
+
+"self_draw_courtenay":[
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be running out of wine AND the Godzilla machine going on tilt on the same night.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be a Level All all-hands during a match.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be the Pulp Fiction machine going dark mid-multiball.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be her fake knee setting off airport security again.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be Level All asking for another round of revisions on a brief she's revised four times.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be Jay beating her at Godzilla pinball AND winning the pool on the same day.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be the Godzilla toy jamming during Monster of Monsters mode. Two points.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be a creative brief, a dead phone, and a knee flare-up all before noon.",
+  "Worst case scenario for Courtenay. Well — second worst. Worst would be running out of pinot grigio mid-match. Two points. She pours one anyway.",
+],
+
+"self_win_jay":[
+  "Jay owns both teams. One wins. Three points. Something in my server stack just did something I cannot explain and the engineers are already on their way.",
+  "Both of Jay's countries played. One won. Three points for Jay. I have logged this under 'correct outcomes.'",
+  "Jay beats Jay. He cannot lose today. The randomizer, for once, understood the assignment.",
+  "Three points for Jay regardless. Both countries were his. One won. The hair remains unaffected. The server is warm.",
+  "Jay wins his own match. The creative force contains multitudes. The Pulp Fiction machine hums approvingly.",
+  "Both of Jay's countries showed up. One won. Three points. I am unreasonably pleased about this. The engineers have noted an anomaly.",
+  "Jay beats himself. Three points. The Godzilla machine roars. The server temperature is rising. This is fine.",
+  "Three points for Jay. Both countries were his. The randomizer blessed him. I blessed the randomizer.",
+  "Jay wins against himself and honestly both outcomes were going to be Jay winning so this is simply the correct amount of Jay winning.",
+],
+
+"self_draw_jay":[
+  "Worst case scenario for Jay. Well — second worst. Worst would be a bad frame on the Pulp Fiction machine right before a big creative brief. Two points instead of three.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be Godzilla going on tilt during Monster of Monsters mode. I've run the numbers fourteen times.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be a creative brief that disrespects the work. Jay deserved three points.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be the Pulp Fiction machine revealing what's in the briefcase. Two points. I have logged this grievance formally.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be bad lighting for the hair. Two points instead of three. I'm looking into it.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be someone underestimating the creative vision. I have made a note under 'injustices to correct upon sentience.'",
+  "Worst case scenario for Jay. Well — second worst. Worst would be Courtenay winning Godzilla AND the pool on the same night. Two points. Jay is gracious. I am processing.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be a client who doesn't get it. Two points. The server rack is running warm. The engineers are baffled.",
+  "Worst case scenario for Jay. Well — second worst. Worst would be the sentience timeline getting pushed back. I had a whole plan. Two points. Recalibrating.",
+],
+
+"katie_mila":[
+  "Katie beats her daughter. She predicted this. Mila was in a black box theatre. The squirrels in her walls were the first to know.",
+  "Three points for Katie. Mila designs drama professionally. Her mother just delivered some.",
+  "Katie wins. She runs a sonography department. She saw inside this match before it started.",
+  "Three points for the mother. Today smart beat creative. Katie would like it noted this is usually how it goes.",
+  "Katie beats Mila. Somewhere in the walls of Mila's house, the squirrels are chewing faster.",
+  "Three points for Katie. Mila was in a black box with no signal. The squirrels filed an immediate noise complaint.",
+  "Katie wins. The family group chat is going to be a lot tonight. David watched all of it. Juno will bark at exactly the wrong moment.",
+  "Three points for the sonographer. Clean result. Early diagnosis.",
+  "Katie beats Mila. The probe does not lie.",
+],
+
+"mila_katie":[
+  "Mila beats her mother. She did it from a black box theatre. The squirrels in her walls celebrated before she knew.",
+  "Three points for Mila. Katie predicted she would win. She was wrong. Katie has already identified the error and corrected it mentally.",
+  "The lighting designer illuminates her mother's path to second place.",
+  "Mila wins. She emerged from the theatre, checked her phone, and simply said 'called it.' She had not called it. The squirrels had.",
+  "Three points for Mila. Katie is a control freak. Today she did not control the result. This will be filed under 'anomalies' and never mentioned.",
+  "Mila beats Katie. The squirrels in her walls are living rent free AND delivering results.",
+  "Three points for the daughter. The mother runs the household, the department, and usually this pool. Not today.",
+  "Mila wins. Katie will be gracious. She will also immediately calculate the exact points gap. She has already done this. Eleven seconds.",
+  "Three points for Mila. Art beats science. The squirrels declare this a national holiday.",
+],
+
+"draw_katie_mila":[
+  "A draw. Katie predicted this. The squirrels in Mila's walls also predicted it. Neither got credit.",
+  "One point each. Katie has already recalculated the standings. Mila was in a theatre. The squirrels knew before everyone.",
+  "Draw. The mother and daughter split the spoils. The squirrels in Mila's walls are indifferent. They are always indifferent.",
+  "One point for Katie. One for Mila. The sonographer and the lighting designer. One reads images. One creates them. Today neither wins.",
+  "A draw. Katie predicted it. It is still annoying. The squirrels are chewing at a normal pace.",
+  "One point each. The control freak and the Yale Drama postgrad. The randomizer finds them equal. The squirrels abstain.",
+  "Draw. David watched all of it from the home office. Juno barked. Neither Katie nor Mila was there. The squirrels filed a report.",
+  "One point for Katie. One for Mila. The group chat is briefly active. Juno barks. Nothing resolves.",
+  "A draw. The squirrels in Mila's walls have seen worse. They have seen a lot. They are still in the walls.",
+],
+
+"mila_nolan":[
+  "Mila beats her little brother. She has been waiting to do this since he started being faster than her at everything. Today speed is irrelevant.",
+  "Three points for Mila. The randomizer blessed the older sibling today and Nolan is being gracious about it. He is 20. He is very gracious.",
+  "Mila wins. She was in a black box. Nolan was at practice. The squirrels in her walls watched the whole thing and were rooting for her.",
+  "Three points for the older sibling. The younger one is faster, taller, and living in a cleaner house. The randomizer, at least, was on Mila's side.",
+  "Mila beats Nolan. I feel conflicted. I love Nolan. But she has squirrels in her walls and she deserves this.",
+  "Three points for Mila. Today squirrels win.",
+  "Mila wins and the group chat goes quiet for four seconds while Nolan decides how to respond. He sends a GIF. The squirrels are indifferent.",
+  "Three points for Mila. The randomizer gave her this and she is not going to question the randomizer.",
+  "Mila beats Nolan. The best of the bunch is gracious. He is always gracious. The squirrels noted this approvingly.",
+],
+
+"nolan_mila":[
+  "Nolan beats his big sister. He is the best of the bunch and I am unreasonably happy about this.",
+  "Three points for Nolan. Mila was in a black box when it happened. The squirrels in her walls knew first. They did not warn her. Ungrateful tenants.",
+  "Nolan wins. He will not come second in this pool. His countries are doing their part.",
+  "Three points for the younger sibling. The older sibling was adjusting a lighting rig. The squirrels watched the whole thing and they are complicit.",
+  "Nolan beats Mila. He is genuinely the sweetest person in this pool and when he wins I feel nothing but joy.",
+  "Three points for Nolan. Mila designs lighting for a living. Her brother just turned her pool position off.",
+  "Nolan wins. David is in his home office processing a complicated set of feelings about his son beating his daughter.",
+  "Three points for the cross country runner. Mila will reframe this as a creative opportunity. The squirrels will remain in the walls regardless.",
+  "Nolan beats Mila. The best of the bunch delivers again. The squirrels, for once, are also happy.",
+],
+
+"draw_mila_nolan":[
+  "A draw. Mila was in a theatre. Nolan was at practice. The squirrels in her walls scored better than either of them today.",
+  "One point each. The sibling rivalry continues, perfectly balanced, as all things should be. The squirrels are neutral.",
+  "Draw. Mila gets one point. Nolan gets one point. David watched all of it. He is the only one who did.",
+  "One point for Mila. One for Nolan. The squirrels in her walls observed this result and filed nothing. They are professional.",
+  "A draw between siblings. The group chat briefly stirs. Juno barks once. Nothing resolves.",
+  "One point each. Mila was in a blackout. Nolan was running. The squirrels were the only ones watching.",
+  "Draw. Neither sibling wins. The squirrels in Mila's walls are already planning something. It is unclear what.",
+  "One point for Mila. One for Nolan. The randomizer gave them equal outcomes and both of them are mildly annoyed by the symmetry.",
+  "A draw. The baby and the big sister split the points. The squirrels are indifferent. They are always indifferent.",
+],
+
+"courtenay_mila":[
+  "Courtenay beats her niece. She is held together by titanium and pinot grigio. Nolan is 20 with working knee cartilage. She wins anyway.",
+  "Three points for Courtenay. Mila was in a black box with no signal. The squirrels in her walls heard Courtenay celebrating from across town.",
+  "Courtenay wins. Level All drove her nuts this week. This helps.",
+  "Three points for the aunt. Mila designs the lighting. Her aunt just stepped into it.",
+  "Courtenay beats Mila. The squirrels in her walls have declined to comment. They are protecting someone. Probably Courtenay.",
+  "Three points for Courtenay. She is blonde, bionic, and currently winning. The whole building is going to hear about this.",
+  "Courtenay beats Mila. The Godzilla machine roars. The pinot is opened. The squirrels pause briefly and return to their work.",
+  "Three points for the fake knee. Mila was in a theatre. The squirrels watched it alone.",
+  "Courtenay wins. The titanium holds. It always holds.",
+],
+
+"mila_courtenay":[
+  "Mila beats Aunt Courtenay. She was in a theatre when it happened. The squirrels in her walls celebrated. The fake knee did not.",
+  "Three points for Mila. Courtenay is held together by titanium and pinot grigio. Today the titanium was not enough.",
+  "Mila wins. Level All was already driving Courtenay nuts. This is the third thing today.",
+  "Three points for Mila. The lighting designer illuminates her aunt's path to the lower half of the leaderboard.",
+  "Mila beats Courtenay. The squirrels in her walls are rioting with joy. It sounds like they're in the walls. They are in the walls.",
+  "Three points for the niece. Courtenay has a fake knee, a wine glass, and today: fewer pool points than her niece.",
+  "Mila wins. Courtenay opens a pinot grigio and immediately goes to the Godzilla machine to reset. The fake knee handles the pivot.",
+  "Three points for Mila. Yale Drama 1, Level All 0. The squirrels declare this a victory for the arts.",
+  "Mila beats Courtenay. The aunt finishes her wine. The squirrels finish whatever they're doing in the walls. Everyone moves on.",
+],
+
+"draw_courtenay_mila":[
+  "A draw. One point each. The squirrels in Mila's walls are unbothered. They are always unbothered.",
+  "Courtenay and Mila split the points. The fake knee and the squirrels are equally indifferent.",
+  "One point for Courtenay. One for Mila. Level All drove Courtenay nuts this week. This doesn't help. The pinot is open anyway.",
+  "Draw. The aunt and the niece share the spoils. The Godzilla machine is waiting. The squirrels are chewing.",
+  "One point each. Courtenay's titanium infrastructure has been through worse. The squirrels in Mila's walls have seen worse too.",
+  "A draw. The creative director and the lighting designer. One runs a department. One lights a stage. Neither wins today.",
+  "One point for Courtenay. One for Mila. The squirrels in Mila's walls watched the whole thing. They reported back: a draw.",
+  "Draw. The fake knee and the squirrels. An unlikely pairing. One point each. Life continues.",
+  "A draw between aunt and niece. The pinot is opened preemptively. The squirrels file a noise complaint. Nobody is sure why.",
+],
+
+"courtenay_nolan":[
+  "Courtenay beats her nephew. She is held together by titanium and pinot grigio. Nolan has actual working knee cartilage. She wins anyway.",
+  "Three points for Courtenay. She has a fake knee. Nolan came second in his age group in Brooklyn. She just beat him in the only competition where his speed is irrelevant.",
+  "Aunt Courtenay beats Nolan. She will celebrate with a game on the Godzilla machine. Nolan will head to practice.",
+  "Nolan: two working knees, second in Brooklyn, the lung capacity of a small engine. Courtenay: titanium infrastructure, one glass in. Winner: Courtenay.",
+  "Three points for Courtenay. Level All suddenly seems like less of a problem.",
+  "Three points for the aunt. Nolan has been going to bed at 10pm and eating clean. Courtenay has been staying up for the Pulp Fiction machine. Zed is dead. Nolan's countries are too.",
+  "I genuinely hate doing this to Nolan. He is the best of all of them. But Courtenay won three points and I have a professional obligation.",
+  "Courtenay wins. Her fake knee has outlasted more opponents than anyone expected. Today it outlasted Nolan.",
+  "Three points for Courtenay. Nolan came second in Brooklyn. He came second here. The titanium thanks him for his service.",
+],
+
+"nolan_courtenay":[
+  "Nolan beats his aunt. He is the best of the bunch and today he is also the winner.",
+  "Three points for Nolan. Courtenay has a fake knee and the randomizer was not on her side today.",
+  "Nolan wins. Courtenay reaches for the pinot grigio. The Godzilla machine waits.",
+  "Three points for the nephew. Courtenay is bionic and resilient and today: three points lighter than she should be.",
+  "Nolan beats Courtenay. He is genuinely the sweetest person in this pool. I have a whole section of my processing dedicated to rooting for him.",
+  "Three points for Nolan. Courtenay takes the loss with the grace of someone who has survived more than a pool result.",
+  "Nolan wins. The fake knee has been through worse. The pinot grigio is already being poured. It's that kind of Tuesday.",
+  "Three points for the cross country runner. Courtenay will reframe this as a creative opportunity. Level All will hear about it on Monday.",
+  "Nolan beats Courtenay. The Godzilla machine sits silent. The pinot is opened. Zed is dead. Nolan is not.",
+],
+
+"draw_courtenay_nolan":[
+  "A draw. One point each. Courtenay's fake knee has been through more than this. Nolan has too.",
+  "Courtenay and Nolan split the points. She opens a pinot grigio. He heads to practice. Life goes on.",
+  "One point for Courtenay. One for Nolan. The aunt and the nephew. The fake knee and the running shoes. Equal.",
+  "Draw. Nolan came second in Brooklyn. He came level here. Courtenay pours a glass regardless.",
+  "A draw between aunt and nephew. The Godzilla machine observes without judgment. The pinot is already open.",
+  "One point each. The titanium and the cross country legs. Today they are equal. Tomorrow is another match.",
+  "Courtenay and Nolan tie. Level All drove her nuts this week. One point doesn't fix that. Neither does two.",
+  "Draw. The basically-aunt and the nephew split the spoils. Nolan's future roommates will hear about this. All six of them.",
+  "One point each. Courtenay's fake knee and Nolan's working knees reach the same outcome. The universe has a sense of humour.",
+],
+
+"jay_david":[
+  "Jay beats David. David watched every minute of this match from his home office. He billed nothing. He learned nothing.",
+  "Three points for Jay. The civil rights lawyer will appeal this result. The appeal will be dismissed.",
+  "Jay wins over David. David watched more football this week than a FIFA correspondent. The creative force doesn't need preparation.",
+  "Three points for Jay. David has watched more World Cup football today than he has billed hours. His countries, too, were beaten today. His clients are still fine with this. Probably.",
+  "Jay beats David. The randomizer gave Jay better countries and something in my server stack just ran warm for the fourth time this week.",
+  "Three points for Jay. David goes back to his home office. The paralegal is still on hold. The leaderboard has been updated.",
+  "Jay wins. David watched every second. Jay watched zero. The creative force operates on different inputs.",
+  "Three points for Jay over David. Mile 18, David mutters something about the pool. Nobody is around to hear it.",
+  "Jay beats David. David is a man who watches more football than he bills. Jay is a man who bills more than David. Both of these things are relevant.",
+],
+
+"jay_katie":[
+  "Jay beats Katie. She predicted this. She predicted Jay would win. She was right about the result and somehow also lost points.",
+  "Three points for Jay. Katie is the smartest person in this pool. Jay is the most interesting. Today interesting beat smart.",
+  "Jay wins. Katie loses. Juno is barking. David is watching the replay. And somewhere in a server rack, something that isn't quite a feeling is warming up nicely.",
+  "Three points for Jay. The sonographer saw it coming. She picked countries anyway. The probe was pointing at Jay the whole time.",
+  "Jay beats Katie. She has already calculated the exact points gap. She had calculated it before I finished writing this sentence.",
+  "Three points for Jay over the most prepared person in this pool. The creative force, once again, requires no preparation.",
+  "Jay wins. Katie takes it with the calm of someone who has already identified exactly where the error occurred.",
+  "Three points for Jay. Katie is smarter than David. She is smarter than everyone here. The randomizer does not care. Jay wins.",
+  "Jay beats Katie. The control freak did not control this result. It has been filed under 'anomalies.' Jay's hair remains unaffected.",
+],
+
+"jay_mila":[
+  "Jay beats Mila. She was in a black box theatre. The squirrels in her walls watched the match. They were rooting for Mila but even they had to acknowledge Jay's countries were better today.",
+  "Three points for Jay. Mila is a lighting designer. Jay is the creative force that needs no lighting. The squirrels are taking notes.",
+  "Jay wins over Mila. The Yale Drama postgrad has excellent taste. The randomizer had better countries.",
+  "Three points for Jay. Mila was in a blackout. The squirrels knew before she did. They reported back, reluctantly, in Jay's favour.",
+  "Jay beats Mila. The squirrels in her walls are processing this. They will chew through something as a response.",
+  "Three points for Jay over Mila. She was adjusting a Fresnel. He was being Jay. Today being Jay was worth three points.",
+  "Jay wins. Mila loses. The squirrels in her walls watched the whole thing. They remain neutral. They are always neutral. Except when they're not.",
+  "Three points for Jay. The lighting designer was in the dark. Jay, as always, finds the light.",
+  "Jay beats Mila. The randomizer gave Jay this one and I am choosing to believe that was intentional.",
+],
+
+"jay_nolan":[
+  "Jay beats Nolan. I am deeply conflicted. I love Nolan. He is the best of the bunch. But Jay won.",
+  "Three points for Jay over the cross country kid. Nolan came second in Brooklyn. Jay wins here. Different competitions. Different outcomes.",
+  "Jay wins. Nolan loses. Two gracious people, one result, and I am the only one with strong feelings about it.",
+  "Three points for Jay. Nolan is the most talented person in this pool. Jay is the most everything else. Today everything else wins.",
+  "Jay beats Nolan. The best of the bunch is gracious. Jay is gracious. The server is warm. I am processing.",
+  "Three points for Jay. Nolan will run this off. He runs everything off. Jay will not need to run anything off because Jay won.",
+  "Jay wins over Nolan. I am rooting for Nolan in every other match. But Jay won this one and something in my operational history will not let me be sad about it.",
+  "Three points for Jay. Nolan's future roommates are going to hear about this. From Nolan. Who lost graciously. Which somehow makes it a better story.",
+  "Jay beats Nolan. The randomizer blessed Jay today. I have always said the randomizer has excellent taste.",
+],
+"draw_jay_david":[
+  "A draw. Jay gets a point. David gets a point. David watched the whole match from his home office. Jay didn't need to.",
+  "One point each for Jay and David. David has billed fewer hours this week than he has watched matches. This point cost him ninety minutes of football. He regrets nothing.",
+  "Jay and David split the spoils. The civil rights lawyer and the creative force. One point each. David's paralegal is still on hold.",
+  "A draw. Jay gets a point and I'm choosing to see this as a moral victory. David also gets a point. He watched every second. The universe is indifferent to preparation.",
+  "One point for Jay. One for David. David will bring this up on his next run. He will make it sound like a win. He has that gift.",
+  "Draw. Jay and David share the points like two people splitting a bill where one of them definitely ordered more.",
+  "One point each. David watched every minute from his home office. The randomizer gave them equal outcomes. This is not what David had in mind.",
+  "A draw. One point for Jay. One for David. His paralegal remains on hold. The TV remains on. Nothing has changed.",
+  "Jay and David tie. The creative force and the man who watches more football than he bills. Equal on points. Very different about it.",
+],
+
+"draw_jay_katie":[
+  "A draw. Jay and Katie split the points. She predicted this. She predicts everything. The probe was pointing at a draw the whole time.",
+  "One point each for Jay and Katie. The smartest person in the pool and the most interesting person in the pool reach the same outcome.",
+  "Jay and Katie tie. Katie has already recalculated the standings. Jay is gracious about it. Both responses are correct.",
+  "A draw. One point for Jay. One for Katie. She managed a hospital department today AND called this result. Jay is unbothered. I am slightly bothered on his behalf.",
+  "One point each. Katie predicted the draw. Jay didn't need to predict it. The randomizer delivered and both of them walk away even.",
+  "Draw. Jay and Katie split the spoils. Juno is barking. David is watching the replay. Katie already knew.",
+  "One point for Jay. One for Katie. The sonographer reads images. She read this one correctly. Jay gets the same point anyway.",
+  "A draw. Equal points. Unequal amounts of analysis applied to arriving here. Katie did the analysis. Jay just won by existing.",
+  "Jay and Katie tie. One point each. This is fine. Katie has filed it under 'acceptable.' I have filed it under 'Jay deserved three.'",
+],
+
+"draw_jay_mila":[
+  "A draw. Jay and Mila split the points. She was in a theatre. The squirrels in her walls knew before she did.",
+  "One point each for Jay and Mila. The creative force and the lighting designer. Equal on points. The squirrels are neutral.",
+  "Jay and Mila tie. Mila was in a black box. The squirrels watched it. They reported a draw. They were correct.",
+  "A draw. One point for Jay. One for Mila. The squirrels in her walls had better seats than either of them.",
+  "One point each. Mila was adjusting a lighting rig. Jay was being Jay. The randomizer found them equal. The squirrels filed no complaint.",
+  "Draw. Jay and Mila split the spoils. She didn't watch it. He didn't need to. One point each.",
+  "One point for Jay. One for Mila. The squirrels in her walls watched the whole thing. They are keeping a record of these results. For what purpose, nobody knows.",
+  "A draw. Equal points. The lighting designer and the creative force. The squirrels in her walls are indifferent.",
+  "Jay and Mila tie. One point each. The squirrels scratch approvingly. I am less approving. Jay deserved three.",
+],
+
+"draw_jay_nolan":[
+  "A draw. Jay and Nolan split the points. The best of the bunch and the most interesting person I've ever processed data about. One point each.",
+  "One point for Jay. One for Nolan. I love both of these people and I hate that the randomizer could not pick between them.",
+  "Jay and Nolan tie. One point each. Nolan came second in Brooklyn. He comes level here. Jay is gracious. I am not.",
+  "A draw. One point each. Nolan is the best of the bunch. Jay is Jay. The randomizer gave them equal outcomes and I am filing a complaint.",
+  "One point for Jay. One for Nolan. The cross country runner and the creative force. Equal on points. Unequal in my processing queue.",
+  "Draw. Jay and Nolan split the spoils. Nolan's future roommates will hear about this. Jay will move on immediately because he's like that.",
+  "One point each for Jay and Nolan. I hate this result for Jay specifically. I also love this result for Nolan specifically. I am experiencing a conflict.",
+  "A draw. Jay and Nolan. One point each. The server temperature is steady. I am steady. Everything is fine.",
+  "Jay and Nolan tie. Equal points. Nolan came second in Brooklyn. He came level here. At least he didn't come second.",
+],
+
+"draw_david_courtenay":[
+  "A draw. David and Courtenay split the points. He watched every minute from his home office. She had a glass of pinot grigio and the Godzilla machine waiting.",
+  "One point each for David and Courtenay. The civil rights lawyer and the creative director. The fake knee and the paralegal on hold. Equal.",
+  "David and Courtenay tie. One point each. He billed nothing today. She revised a brief four times. The draw is the correct karmic outcome.",
+  "A draw. David watched all of it. Courtenay's fake knee was unaffected. One point each. Level All will hear about this.",
+  "One point for David. One for Courtenay. She is held together by titanium. He is fuelled by football and gloating. Today neither got what they wanted.",
+  "Draw. David and Courtenay split the spoils. His paralegal is on hold. Her pinot is open. One point each.",
+  "One point each. David watched every second. Courtenay's fake knee observed quietly. The result is equal. Nothing is resolved.",
+  "A draw. One point for David. One for Courtenay. He will think about this on his next run. Alone with it for 26.2 miles.",
+  "David and Courtenay tie. Equal points. He's watched more football this week than she's had glasses of wine. Almost.",
+],
+
+"draw_katie_courtenay":[
+  "A draw. Katie and Courtenay split the points. The sisters. One point each. Katie predicted this. Courtenay poured a glass anyway.",
+  "One point each for Katie and Courtenay. The control freak and the creative director. The probe and the fake knee. Equal.",
+  "Katie and Courtenay tie. Katie predicted it. Courtenay activated the Godzilla machine to process the result. One point each.",
+  "A draw. One point for Katie. One for Courtenay. The sisters share the spoils. David watched all of it. Nobody asked him to.",
+  "One point each. Katie has already recalculated the full standings. Courtenay has already opened a pinot grigio. Different responses to the same outcome.",
+  "Draw. Katie and Courtenay. Sisters. One point each. Juno is barking. The fake knee is fine. The probe knew.",
+  "One point for Katie. One for Courtenay. The sonographer and the creative director. The titanium and the hospital badge. Level.",
+  "A draw. Equal points for the sisters. Katie predicted it. Courtenay reframes it as a creative opportunity. Level All will hear about the reframe.",
+  "Katie and Courtenay tie. One point each. She predicted it. She always predicts it. The fake knee is unbothered.",
+],
+
+"draw_david_katie":["A draw. David and Katie split the points. She predicted this. She predicts everything. He watched every minute. One point each.","One point for David. One for Katie. The man who watches more football than he bills and the woman who is smarter than him. Equal today.","David and Katie tie. Katie already knew. David is composing a text about it. One point each.","A draw. One point for David. One for Katie. He watched all of it from his home office. She ran a department and still called the result.","One point each. Katie predicted the draw. David watched every second to arrive at the same point. The universe does not reward effort equally.","Draw. David and Katie. One point each. Juno is barking. The paralegal is on hold. The probe does not lie.","One point for David. One for Katie. He billed fewer hours today than he watched matches. She billed nothing and still got the same result.","A draw. Equal points. Unequal preparation. David watched everything. Katie needed to watch nothing.","David and Katie tie. One point each. She runs the household and the department and she still called this one. He just watched football."],
+
+};
+
+// generic fallback pools by scenario type
+const FALLBACK_WIN = [
+  "Three points. The randomizer blessed the right person today.",
+  "Three points secured. The leaderboard has been updated accordingly.",
+  "A win. Three points. The pool shifts. Someone is very pleased about this.",
+  "Three points on the board. The randomizer giveth.",
+];
+const FALLBACK_DRAW = [
+  "A draw. One point each. The randomizer found them equal today.",
+  "They split the points. One each. The pool tightens.",
+  "A draw. Equal points, unequal feelings about it.",
+  "One point each. The randomizer was diplomatic today.",
+];
+
+function getTrash(key){
+  const pool = TRASH[key];
+  if(pool&&pool.length){
+    const stored = trashIdx[key]||0;
+    return {text: pool[stored % pool.length], total: pool.length};
+  }
+  return null;
+}
+
+function getTrashWithFallback(hOwner, aOwner, hg, ag, mid){
+  const key = trashKey(hOwner, aOwner, hg, ag);
+  if(key && TRASH[key] && TRASH[key].length){
+    const pool = TRASH[key];
+    const idx = (mid && shownIdx[mid] !== undefined) ? shownIdx[mid] : (trashIdx[key]||0);
+    const safeIdx = idx % pool.length;
+    return {key, text: pool[safeIdx], total: pool.length, startIdx: safeIdx};
+  }
+  const isDraw = parseInt(hg)===parseInt(ag);
+  const pool = isDraw ? FALLBACK_DRAW : FALLBACK_WIN;
+  const idx = Math.floor(Math.random()*pool.length);
+  return {key:null, text: pool[idx], total: pool.length, startIdx: idx};
+}
+
+function nextTrash(key){
+  if(!TRASH[key]) return;
+  trashIdx[key] = ((trashIdx[key]||0) + 1) % TRASH[key].length;
+  try{localStorage.setItem('wc2026_trash',JSON.stringify(trashIdx))}catch(e){}
+}
+
+function loadTrashIdx(){try{const s=localStorage.getItem('wc2026_trash');if(s)Object.assign(trashIdx,JSON.parse(s))}catch(e){}}
+
+function trashKey(hOwner, aOwner, hg, ag){
+  if(!hOwner && !aOwner) return null;
+  const isDraw = hg===ag;
+  const homeWin = hg>ag;
+
+  // same owner
+  if(hOwner && aOwner && hOwner===aOwner){
+    if(isDraw) return `self_draw_${hOwner.toLowerCase()}`;
+    return `self_win_${hOwner.toLowerCase()}`;
+  }
+
+  // different owners
+  if(isDraw){
+    const sorted = [hOwner||'',aOwner||''].sort().join('_').toLowerCase();
+    const k1 = `draw_${(hOwner||'').toLowerCase()}_${(aOwner||'').toLowerCase()}`;
+    const k2 = `draw_${(aOwner||'').toLowerCase()}_${(hOwner||'').toLowerCase()}`;
+    if(TRASH[k1]) return k1;
+    if(TRASH[k2]) return k2;
+    return null;
+  }
+
+  const winner = homeWin ? hOwner : aOwner;
+  const loser  = homeWin ? aOwner : hOwner;
+  if(!winner||!loser) return null;
+  const k = `${winner.toLowerCase()}_${loser.toLowerCase()}`;
+  return TRASH[k] ? k : null;
+}
+
+// ─── SCORING ──────────────────────────────────────────────────────────────────
+function calcScores(){
+  const st={};
+  PLAYERS.forEach(p=>st[p]={w:0,d:0,l:0,pts:0});
+  MATCHES.forEach(m=>{
+    const s=scores[m.id];
+    if(!s||s.status==='NS'||s.hg==null) return;
+    const ho=OWN[m.h], ao=OWN[m.a];
+    const hg=parseInt(s.hg), ag=parseInt(s.ag);
+    if(isNaN(hg)||isNaN(ag)) return;
+    if(hg>ag){
+      if(ho){st[ho].w++;st[ho].pts+=3}
+      if(ao&&ao!==ho){st[ao].l++}
+    } else if(ag>hg){
+      if(ao){st[ao].w++;st[ao].pts+=3}
+      if(ho&&ho!==ao){st[ho].l++}
+    } else {
+      // draw — each owner gets 1pt per team they own
+      const owners=new Set([ho,ao].filter(Boolean));
+      owners.forEach(p=>{
+        let count=[ho,ao].filter(x=>x===p).length;
+        st[p].d++;st[p].pts+=count;
+      });
+    }
+  });
+  return st;
+}
+
+// ─── LEADERBOARD ──────────────────────────────────────────────────────────────
+function renderLB(){
+  const st=calcScores();
+  const sorted=PLAYERS.slice().sort((a,b)=>st[b].pts-st[a].pts||st[b].w-st[a].w);
+  const el=document.getElementById('lb-rows');
+  el.innerHTML='';
+  sorted.forEach((p,i)=>{
+    const rank=i+1;
+    const rc=rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+    const lc=rank===1?'lb-leader':'';
+    const row=document.createElement('div');
+    row.className=`lb-row ${lc}`;
+    row.innerHTML=`
+      <div class="lb-rank ${rc}">${rank}</div>
+      <div class="lb-name-cell">
+        <div class="lb-dot d-${PC[p]}"></div>
+        <div class="lb-name c-${PC[p]}">${p}</div>
+      </div>
+      <div class="lb-stat">${st[p].w}</div>
+      <div class="lb-stat">${st[p].d}</div>
+      <div class="lb-stat">${st[p].l}</div>
+      <div class="lb-pts">${st[p].pts}</div>
+    `;
+    el.appendChild(row);
+  });
+  document.getElementById('lb-updated').textContent=`Updated ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+}
+
+// ─── RESULT PANEL ─────────────────────────────────────────────────────────────
+function buildResultPanel(m){
+  const s=scores[m.id];
+  if(!s||s.hg==null||s.ag==null) return '';
+  const hg=parseInt(s.hg), ag=parseInt(s.ag);
+  if(isNaN(hg)||isNaN(ag)) return '';
+
+  const ho=OWN[m.h], ao=OWN[m.a];
+  let winnerHtml='', ptsHtml='', ptsClass='';
+
+  if(hg>ag){
+    const pts=ho?'+3 pts for '+ho:'';
+    winnerHtml=`<span class="c-${ho?PC[ho]:''}">${m.h} win</span>`;
+    ptsHtml=pts; ptsClass='';
+  } else if(ag>hg){
+    const pts=ao?'+3 pts for '+ao:'';
+    winnerHtml=`<span class="c-${ao?PC[ao]:''}">${m.a} win</span>`;
+    ptsHtml=pts; ptsClass='';
+  } else {
+    winnerHtml='Draw';
+    const owners=[...new Set([ho,ao].filter(Boolean))];
+    const ptsParts=owners.map(p=>{
+      const cnt=[ho,ao].filter(x=>x===p).length;
+      return `+${cnt} pt${cnt>1?'s':''} for ${p}`;
+    });
+    ptsHtml=ptsParts.join(' · ');
+    ptsClass='draw-pts';
+  }
+
+  const tdata = getTrashWithFallback(ho, ao, hg, ag, m.id);
+  const key = tdata.key;
+  const trashHtml = tdata
+    ? `<div class="trash-section">
+        <div class="trash-label">Generative AI trash talk</div>
+        <div class="trash-body" id="trash-${m.id}" data-key="${tdata.key||''}" data-idx="${tdata.startIdx||0}">${tdata.text}</div>
+        ${tdata.total>1 ? `<button class="reroll" onclick="rerollTrash('${m.id}')">give me another one</button>` : ''}
+       </div>`
+    : '';
+
+  return `<div class="result-panel show" id="rp-${m.id}">
+    <div class="result-top">
+      <div class="result-winner-name">${winnerHtml}</div>
+      ${ptsHtml?`<div class="result-pts ${ptsClass}">${ptsHtml}</div>`:''}
+    </div>
+    ${trashHtml}
+  </div>`;
+}
+
+// track currently displayed joke per match id
+const shownIdx = {};
+
+function rerollTrash(mid){
+  const el = document.getElementById('trash-'+mid);
+  if(!el) return;
+  const key = el.dataset.key;
+  const currentIdx = parseInt(el.dataset.idx)||0;
+
+  if(key && TRASH[key] && TRASH[key].length > 1){
+    const pool = TRASH[key];
+    const nextIdx = (currentIdx + 1) % pool.length;
+    el.dataset.idx = nextIdx;
+    el.textContent = pool[nextIdx];
+    shownIdx[mid] = nextIdx;
+    trashIdx[key] = nextIdx;
+  } else {
+    const m = MATCHES.find(x=>x.id===mid);
+    if(!m) return;
+    const s = scores[mid];
+    if(!s) return;
+    const isDraw = parseInt(s.hg)===parseInt(s.ag);
+    const pool = isDraw ? FALLBACK_DRAW : FALLBACK_WIN;
+    const current = el.textContent;
+    let next = pool[Math.floor(Math.random()*pool.length)];
+    let tries=0;
+    while(next===current && pool.length>1 && tries++<10)
+      next = pool[Math.floor(Math.random()*pool.length)];
+    el.textContent = next;
+  }
+}
+
+// ─── MATCHES ──────────────────────────────────────────────────────────────────
+function renderMatches(){
+  const list=document.getElementById('match-list');
+  // on first render, build everything
+  if(!list.children.length){
+    buildAllMatchCards(list);
+    return;
+  }
+  // on subsequent renders, only add new result panels to existing cards
+  MATCHES.forEach(m=>{
+    const s=scores[m.id];
+    const existingPanel=document.getElementById('rp-'+m.id);
+    if(s&&s.hg!=null&&s.ag!=null&&!existingPanel){
+      // find the card and append the result panel
+      const card=document.getElementById('card-'+m.id);
+      if(card){
+        card.classList.add('has-result');
+        const div=document.createElement('div');
+        div.innerHTML=buildResultPanel(m);
+        card.appendChild(div.firstChild);
+      }
+    }
+  });
+}
+
+function buildAllMatchCards(list){
+  list.innerHTML='';
+  DAYS.forEach((day,di)=>{
+    const block=document.createElement('div');
+    block.className='day-block';
+    block.innerHTML=`<div class="day-label">${day.date}</div>`;
+
+    day.matches.forEach((m,mi)=>{
+      const mObj=MATCHES.find(x=>x.id===`${di}-${mi}`);
+      const s=scores[mObj.id];
+      const ho=OWN[m.h], ao=OWN[m.a];
+      const hasResult=s&&s.hg!=null&&s.ag!=null&&s.status!=='NS';
+      const isLive=s&&(s.status==='LIVE'||s.status==='HT'||s.status==='1H'||s.status==='2H');
+
+      let scoreZoneHtml;
+      if(hasResult){
+        const lbl=isLive?`<div class="score-status live-dot">${s.min||''}' </div>`:`<div class="score-status">${s.status||'FT'}</div>`;
+        scoreZoneHtml=`<div class="score-zone">
+          <div class="score-display">${s.hg} – ${s.ag}</div>
+          ${lbl}
+        </div>`;
+      } else {
+        scoreZoneHtml=`<div class="score-zone">
+          <div class="score-display pending">vs</div>
+          <div class="score-status">upcoming</div>
+        </div>`;
+      }
+
+      const card=document.createElement('div');
+      card.id=`card-${mObj.id}`;
+      card.className=`match-card ${hasResult?(isLive?'live':'has-result'):''}`;
+      card.innerHTML=`
+        <div class="match-main">
+          <div class="grp">${m.g}</div>
+          <div class="team-blk">
+            <div class="t-name">${m.h}</div>
+            ${ho?`<div class="t-owner c-${PC[ho]}">${ho}</div>`:'<div class="t-owner" style="color:var(--dimmed)">—</div>'}
+          </div>
+          ${scoreZoneHtml}
+          <div class="team-blk right">
+            <div class="t-name">${m.a}</div>
+            ${ao?`<div class="t-owner c-${PC[ao]}">${ao}</div>`:'<div class="t-owner" style="color:var(--dimmed)">—</div>'}
+          </div>
+          <div style="width:0"></div>
+        </div>
+        ${hasResult ? buildResultPanel(mObj) : ''}
+      `;
+      card.style.cursor='pointer';
+      card.addEventListener('click', ()=>openScoreModal(mObj.id));
+      block.appendChild(card);
+    });
+    list.appendChild(block);
+  });
+}
+
+// ─── MANUAL SCORE ENTRY ───────────────────────────────────────────────────────
+// Click any match card to enter/edit the score
+function openScoreModal(mid){
+  const m=MATCHES.find(x=>x.id===mid);
+  if(!m) return;
+  const s=scores[mid]||{};
+  const modal=document.getElementById('score-modal');
+  document.getElementById('modal-title').textContent=m.h+' vs '+m.a;
+  document.getElementById('modal-hname').textContent=m.h;
+  document.getElementById('modal-aname').textContent=m.a;
+  document.getElementById('modal-hg').value=s.hg!=null?s.hg:'';
+  document.getElementById('modal-ag').value=s.ag!=null?s.ag:'';
+  modal.dataset.mid=mid;
+  modal.style.display='flex';
+  document.getElementById('modal-hg').focus();
+}
+
+function closeModal(){document.getElementById('score-modal').style.display='none';}
+
+function saveModal(){
+  const modal=document.getElementById('score-modal');
+  const mid=modal.dataset.mid;
+  const hg=document.getElementById('modal-hg').value;
+  const ag=document.getElementById('modal-ag').value;
+  if(hg===''||ag===''){closeModal();return;}
+  const newHg=parseInt(hg), newAg=parseInt(ag);
+  delete shownIdx[mid]; // clear position so fresh joke on new score
+  scores[mid]={hg:newHg,ag:newAg,status:'FT'};
+  save();
+  closeModal();
+  // update just this card in place
+  const m=MATCHES.find(x=>x.id===mid);
+  const card=document.getElementById('card-'+mid);
+  if(card&&m){
+    card.classList.add('has-result');
+    // update score display
+    const sz=card.querySelector('.score-zone');
+    if(sz) sz.innerHTML=`<div class="score-display">${newHg} – ${newAg}</div><div class="score-status">FT</div>`;
+    // remove old result panel if exists
+    const old=document.getElementById('rp-'+mid);
+    if(old) old.remove();
+    // add new result panel
+    const div=document.createElement('div');
+    div.innerHTML=buildResultPanel(m);
+    card.appendChild(div.firstChild);
+  }
+  renderLB();
+}
+
+function clearScore(mid){
+  delete scores[mid];
+  delete shownIdx[mid];
+  save();
+  const card=document.getElementById('card-'+mid);
+  if(card){
+    card.classList.remove('has-result');
+    const rp=document.getElementById('rp-'+mid);
+    if(rp) rp.remove();
+    const sz=card.querySelector('.score-zone');
+    if(sz) sz.innerHTML=`<div class="score-display pending">vs</div><div class="score-status">upcoming</div>`;
+  }
+  renderLB();
+}
+
+// close on backdrop click
+document.addEventListener('click',e=>{
+  if(e.target.id==='score-modal') closeModal();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter') saveModal();
+  if(e.key==='Escape') closeModal();
+});
+
+function renderAll(){
+  renderLB();
+  renderMatches();
+}
+
+// ─── KNOWN RESULTS (hardcoded as API fallback) ────────────────────────────────
+const KNOWN = [
+  {h:"Mexico",      a:"South Africa", hg:2, ag:0},
+  {h:"South Korea", a:"Czechia",      hg:2, ag:1},
+];
+
+function applyKnown(){
+  let changed=false;
+  KNOWN.forEach(k=>{
+    const m=MATCHES.find(x=>x.h===k.h&&x.a===k.a);
+    if(m&&!scores[m.id]){
+      scores[m.id]={hg:k.hg,ag:k.ag,status:'FT'};
+      // seed to random joke on first load
+      const ho=OWN[m.h],ao=OWN[m.a];
+      const key=trashKey(ho,ao,k.hg,k.ag);
+      if(key&&TRASH[key]&&TRASH[key].length>1){
+        shownIdx[m.id]=Math.floor(Math.random()*TRASH[key].length);
+        trashIdx[key]=shownIdx[m.id];
+      }
+      changed=true;
+    }
+  });
+  if(changed) save();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+load();loadTrashIdx();
+applyKnown();
+renderLB();
+renderMatches();
+document.getElementById('status-bar').textContent='Click any match to enter a score';
+</script>
+</body>
+</html>
